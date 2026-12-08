@@ -86,7 +86,7 @@ function ArrivalDemo() {
     setPlaying(true)
   }
 
-  return <figure className="arrival-demo">
+  return <figure className="arrival-demo" data-reveal>
     <figcaption className="arrival-heading">
       <small>Draufsicht · Fiktives Beispiel</small>
       <h3>Von der Meldung bis zur Ankunft</h3>
@@ -198,7 +198,7 @@ function Inquiry() {
     <div className="wrap inquiry-grid">
       <div><p className="eyebrow"><span /> Für Schulen und öffentliche Einrichtungen</p><h2>SSDcontrol für<br /> Ihre Einrichtung.</h2><p className="inquiry-lead">Beschreiben Sie kurz, wie Ihr Schulsanitätsdienst organisiert ist und welche Funktionen Sie benötigen.</p><div className="price">Preis auf Anfrage</div>
       </div>
-      <form className="form" onSubmit={submit}>
+      <form className="form" data-reveal onSubmit={submit}>
         <h3>Angebot anfragen</h3>
         <label>Einrichtung<input required name="einrichtung" autoComplete="organization" maxLength={200} /></label>
         <div className="form-row">
@@ -237,7 +237,7 @@ function Faq() {
         <h2 id="faq-title">SSDcontrol im Schulalltag</h2>
         <p>Antworten für Lehrkräfte, Sekretariate, Schulleitungen und Schulträger.</p>
       </div>
-      <div className="faq-questions">
+      <div className="faq-questions" data-reveal>
         {questions.map(([question, answer]) => <details key={question}>
           <summary>{question}<ChevronDown size={18} aria-hidden="true" /></summary>
           <p>{answer}</p>
@@ -251,6 +251,28 @@ function App() {
   const [menu, setMenu] = useState(false)
   const [cookieSettings, setCookieSettings] = useState(false)
   const cookieButton = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))
+      .filter(element => element.getBoundingClientRect().top >= window.innerHeight)
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.setAttribute('data-reveal-state', 'shown')
+        observer.unobserve(entry.target)
+      }
+    }, { threshold: .01 })
+
+    for (const element of targets) {
+      element.setAttribute('data-reveal-state', 'pending')
+      observer.observe(element)
+    }
+    return () => {
+      observer.disconnect()
+      targets.forEach(element => element.removeAttribute('data-reveal-state'))
+    }
+  }, [])
   return <>
     <a className="skip" href="#inhalt">Zum Inhalt springen</a>
     <header id="start" className="site-header">
@@ -293,14 +315,14 @@ function App() {
       </section>
       <section className="section alarm" id="alarmierung">
         <div className="wrap alarm-grid">
-          <div className="alarm-intro">
+          <div className="alarm-intro" data-reveal>
             <p className="eyebrow"><span /> Intelligente Alarmierung</p>
             <h2>Wer übernimmt, wenn es darauf ankommt?</h2>
             <p>Am Beispiel eines Sturzes im Sportunterricht zeigt sich, wie Sekretariat, Sanitätsteam und Einweiser zusammenarbeiten.</p>
             <div className="scenario"><MapPin size={21} /><div><strong>Beispiel · Sturz im Sportunterricht</strong><small>Sporthalle am Lindenhof · fiktiver Einsatz</small></div></div>
           </div>
           <ol className="timeline">
-            {steps.map(({ icon: Icon, role, title, text }, index) => <li key={title}>
+            {steps.map(({ icon: Icon, role, title, text }, index) => <li key={title} data-reveal>
               <span className="timeline-icon"><Icon size={20} /></span>
               <div><p className="step-role">{index + 1}. {role}</p><h3>{title}</h3><p>{text}</p>
               {index === 3 && <div className="parallel"><div><ShieldPlus size={19} /><span><strong>Versorgung</strong><small>Team A hilft in der Sporthalle.</small></span></div><div><MapPin size={19} /><span><strong>Einweisung</strong><small>Ein freier Sanitäter aus Team B wartet am Schulhoftor.</small></span></div></div>}</div>
@@ -310,7 +332,7 @@ function App() {
         <div className="wrap"><ArrivalDemo /></div>
       </section>
       <section className="integration" id="integration">
-        <div className="wrap integration-grid">
+        <div className="wrap integration-grid" data-reveal>
           <a className="divera-link" href="https://www.divera247.com/" aria-label="Zur Website von DIVERA 24/7"><img className="divera-logo" src={`${import.meta.env.BASE_URL}images/diveraLOGO.png`} alt="DIVERA" width={849} height={345} loading="lazy" decoding="async" /></a>
           <div><p className="eyebrow">Aktueller Stand</p><h2>Alarmierung über DIVERA</h2><p>SSDcontrol löst die Alarmierung des vorgesehenen Teams über DIVERA aus.</p></div>
           <div className="integration-next"><p className="eyebrow">Ausblick</p><strong>Eigene Alarmierung in Entwicklung</strong></div>
@@ -318,8 +340,8 @@ function App() {
       </section>
       <section className="section management" id="verwaltung">
         <div className="wrap">
-          <div className="management-intro"><p className="eyebrow"><span /> Verwaltung im Schulalltag</p><h2>Was zwischen den Einsätzen zählt.</h2><p>Wer ist qualifiziert? Was fehlt im Schrank? SSDcontrol hält die Informationen für den Schulalltag bereit.</p></div>
-          <div className="feature-grid">{features.map(({ icon: Icon, title, text }, index) => <article className={'feature feature-' + index} key={title}><div className="feature-copy"><Icon size={23} /><h3>{title}</h3><p>{text}</p></div><FeatureView index={index} /></article>)}</div>
+          <div className="management-intro" data-reveal><p className="eyebrow"><span /> Verwaltung im Schulalltag</p><h2>Was zwischen den Einsätzen zählt.</h2><p>Wer ist qualifiziert? Was fehlt im Schrank? SSDcontrol hält die Informationen für den Schulalltag bereit.</p></div>
+          <div className="feature-grid">{features.map(({ icon: Icon, title, text }, index) => <article className={'feature feature-' + index} data-reveal key={title}><div className="feature-copy"><Icon size={23} /><h3>{title}</h3><p>{text}</p></div><FeatureView index={index} /></article>)}</div>
         </div>
       </section>
       <section className="section procurement" id="traeger" aria-labelledby="procurement-title">
@@ -330,7 +352,7 @@ function App() {
             <p>SSDcontrol wird auf gemieteten Servern in Frankfurt am Main, Deutschland, betrieben. Fragen Sie mit Ihrem Angebot die Angaben und Unterlagen an, die Ihre Datenschutzbeauftragten, IT oder Vergabestelle für die Freigabe benötigen.</p>
             <a className="button primary" href="#anfrage">Angebot anfragen</a>
           </div>
-          <dl className="procurement-topics">
+          <dl className="procurement-topics" data-reveal>
             <div><Server size={22} aria-hidden="true" /><dt>Serverstandort und Betrieb</dt><dd>Die SSDcontrol-Server stehen in Frankfurt am Main. Angaben zu Datensicherungen, beteiligten Dienstleistern und der Datenverarbeitung bei der Alarmierung über DIVERA können Sie für Ihre Prüfung gesondert anfragen.</dd></div>
             <div><ShieldCheck size={22} aria-hidden="true" /><dt>Datenschutz und Auftragsverarbeitung</dt><dd>Fragen Sie für Ihre DSGVO-Prüfung nach dem Auftragsverarbeitungsvertrag (AVV), den Angaben zur Verarbeitung von Einsatzdaten sowie zu Löschfristen und Zugriffsrechten. <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=de">DSGVO</a></dd></div>
             <div><ClipboardList size={22} aria-hidden="true" /><dt>IT-Sicherheit und Datenübergabe</dt><dd>Für die IT-Freigabe können Sie Angaben zu den technischen und organisatorischen Maßnahmen (TOM), zur Protokollierung, Datensicherung und Wiederherstellung sowie zum Datenexport bei Vertragsende anfragen.</dd></div>

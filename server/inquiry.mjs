@@ -1,6 +1,7 @@
 import express from 'express'
 import { rateLimit } from 'express-rate-limit'
 import nodemailer from 'nodemailer'
+import { inquiryEmail } from './inquiry-email.mjs'
 
 const emailAddress = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/
 
@@ -72,15 +73,7 @@ export function inquiryApi(env, log) {
       const delivery = await transport.sendMail({
         from,
         to,
-        replyTo: { name, address: email },
-        subject: 'SSDcontrol · Neue Angebotsanfrage',
-        text: [
-          `Einrichtung: ${institution}`,
-          `Name: ${name}`,
-          `Dienstliche E-Mail: ${email}`,
-          '',
-          message || 'Keine zusätzliche Nachricht.',
-        ].join('\n'),
+        ...inquiryEmail({ institution, name, email, message }),
       })
       if (delivery.accepted.length === 0) throw new Error('SMTP recipient not accepted')
       return res.json({ sent: true })
