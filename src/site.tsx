@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Activity, Ambulance, Bell, Boxes, ChevronDown, CircleCheck, ClipboardList, Clock3, Cross, LayoutDashboard, MapPin, Menu, Pause, Play, Radio, School, Server, ShieldCheck, ShieldPlus, UserRound, Users, X } from 'lucide-react'
 import { LegalPage } from './legal'
+import { CookieBanner } from './cookies'
 
 const endpoint = '/api/anfrage'
 const links = [
@@ -8,6 +9,7 @@ const links = [
   ['#verwaltung', 'Verwaltung'],
   ['#integration', 'Integration'],
   ['#traeger', 'Für Schulträger'],
+  ['#faq', 'FAQ'],
 ]
 
 function Brand() {
@@ -152,34 +154,6 @@ function FeatureView({ index }: { index: number }) {
   </Product>
 }
 
-function CookieNotice() {
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    try {
-      setVisible(sessionStorage.getItem('ssdcontrol-cookie-notice') !== 'seen')
-    } catch {
-      setVisible(true)
-    }
-  }, [])
-
-  function dismiss() {
-    try {
-      sessionStorage.setItem('ssdcontrol-cookie-notice', 'seen')
-    } catch {
-      // Der Hinweis lässt sich auch bei gesperrtem Browserspeicher schließen.
-    }
-    setVisible(false)
-  }
-
-  if (!visible) return null
-  return <aside className="cookie-notice" aria-labelledby="cookie-notice-title">
-    <strong id="cookie-notice-title">Cookies und Datenschutz</strong>
-    <p>Wir verwenden keine Cookies für Analyse oder Werbung. <a href="/datenschutz#cookies">Datenschutzhinweise</a></p>
-    <button className="button nav-cta" type="button" onClick={dismiss}>Verstanden</button>
-  </aside>
-}
-
 function Inquiry() {
   const [status, setStatus] = useState('')
   const [pending, setPending] = useState(false)
@@ -244,8 +218,39 @@ function Inquiry() {
   </section>
 }
 
+const questions = [
+  ['Wie kann ich den Schulsanitätsdienst an meiner Schule organisieren?', 'SSD steht für Schulsanitätsdienst. Mit SSDcontrol sehen Sie an einem Ort, wer zum Team gehört, welche Einsätze dokumentiert wurden und welches Erste-Hilfe-Material fehlt. Das Sekretariat kann von dort das zuständige Team alarmieren.'],
+  ['Wie rufe ich die Schulsanitäter, wenn sich jemand verletzt?', 'Das Sekretariat wählt aus, was passiert ist, gibt den Einsatzort an und löst den Alarm aus. SSDcontrol alarmiert das vorgesehene Team über DIVERA. Ist Team A nicht verfügbar, kann ein Ersatzteam übernehmen.'],
+  ['Bekommen die Schulsanitäter den Alarm auf ihr Handy?', 'Die Alarmierung läuft derzeit über DIVERA 24/7. Die Schulsanitäter erhalten den Alarm entsprechend der Einrichtung des DIVERA-Kontos. Eine eigene Alarmierung für SSDcontrol ist in Entwicklung.'],
+  ['Ruft SSDcontrol den Rettungsdienst automatisch?', 'Nein. Je nach Einsatzstichwort zeigt SSDcontrol einen Hinweis an. Das Sekretariat entscheidet und ruft bei Bedarf selbst den Rettungsdienst. Falls verfügbar, kann ein freier Sanitäter aus dem Ersatzteam als Einweiser zum Schultor gehen.'],
+  ['Wie schreibe ich ein Einsatzprotokoll für den Schulsanitätsdienst?', 'SSDcontrol protokolliert den Alarmverlauf. Das Sanitätsteam ergänzt anschließend seine eigene Einsatzdokumentation. So lässt sich später nachvollziehen, was die Software erfasst und was das Team dokumentiert hat.'],
+  ['Wie behalte ich Schulungen und den Inhalt des Erste-Hilfe-Schranks im Blick?', 'Ja. Sie können sehen, wer zu welchem Team gehört und welche Lehrgänge abgeschlossen wurden. Die Materialübersicht zeigt Bestände und Lagerorte, etwa für Verbandmaterial im Sanitätsraum oder Kühlkompressen in der Sporthalle.'],
+  ['Wo stehen die Server und welche Angaben kann der Schulträger anfragen?', 'Die SSDcontrol-Server stehen in Frankfurt am Main. Schulträger können mit der Angebotsanfrage auch Angaben zum Datenschutz, zur Auftragsverarbeitung, zur IT-Sicherheit und zu Vergabeunterlagen anfragen.'],
+  ['Was kostet die Software für den Schulsanitätsdienst?', 'Der Preis ist auf Anfrage. Geben Sie im Formular Ihre Einrichtung und Ihre dienstliche E-Mail-Adresse an. In der Nachricht können Sie ergänzen, welche Funktionen oder Unterlagen Sie benötigen.'],
+]
+
+function Faq() {
+  return <section className="section faq" id="faq" aria-labelledby="faq-title">
+    <div className="wrap faq-grid">
+      <div>
+        <p className="eyebrow"><span /> Häufige Fragen</p>
+        <h2 id="faq-title">SSDcontrol im Schulalltag</h2>
+        <p>Antworten für Lehrkräfte, Sekretariate, Schulleitungen und Schulträger.</p>
+      </div>
+      <div className="faq-questions">
+        {questions.map(([question, answer]) => <details key={question}>
+          <summary>{question}<ChevronDown size={18} aria-hidden="true" /></summary>
+          <p>{answer}</p>
+        </details>)}
+      </div>
+    </div>
+  </section>
+}
+
 function App() {
   const [menu, setMenu] = useState(false)
+  const [cookieSettings, setCookieSettings] = useState(false)
+  const cookieButton = useRef<HTMLButtonElement>(null)
   return <>
     <a className="skip" href="#inhalt">Zum Inhalt springen</a>
     <header id="start" className="site-header">
@@ -270,7 +275,7 @@ function App() {
             <p className="eyebrow"><span /> Software für Schulsanitätsdienste</p>
             <h1>Den <span className="hero-word">Schulsanitäts&shy;dienst</span> <span className="hero-accent">im Griff.</span></h1>
             <p className="hero-subtitle">Vom ersten Alarm bis zur Materialkontrolle.</p>
-            <p className="hero-description">SSDcontrol bündelt Alarmierung, Einsatzdokumentation, Teams und Material an einem Ort. Für Sekretariat, Sanitätsteam und Koordination.</p>
+            <p className="hero-description">SSDcontrol ist die Software für den Schulsanitätsdienst. Alarmieren Sie Ihr Team, dokumentieren Sie Einsätze und behalten Sie Lehrgänge und Erste-Hilfe-Material im Blick.</p>
             <div className="actions"><a className="button primary" href="#anfrage">Angebot anfragen</a><a className="secondary" href="#alarmierung">Alarmablauf ansehen <ChevronDown size={16} /></a></div>
             <p className="hero-price">Preis auf Anfrage</p>
           </div>
@@ -333,10 +338,14 @@ function App() {
           </dl>
         </div>
       </section>
+      <Faq />
       <Inquiry />
     </main>
-    <footer><div className="wrap footer-inner"><Brand /><p>Software für Schulsanitätsdienste</p><div className="legal-links"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutzerklärung</a><a href="/datenschutz#cookies">Cookie-Hinweise</a></div><a href="#start">Nach oben</a></div></footer>
-    <CookieNotice />
+    <footer><div className="wrap footer-inner"><Brand /><p>Software für Schulsanitätsdienste</p><div className="legal-links"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutzerklärung</a><button type="button" ref={cookieButton} className="cookie-settings-link" onClick={() => setCookieSettings(true)}>Cookie-Einstellungen</button></div><a href="#start">Nach oben</a></div></footer>
+    <CookieBanner settingsRequested={cookieSettings} onClose={() => {
+      if (cookieSettings) cookieButton.current?.focus()
+      setCookieSettings(false)
+    }} />
   </>
 }
 
