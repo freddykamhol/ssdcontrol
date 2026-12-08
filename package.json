@@ -1,0 +1,27 @@
+{
+  "name": "ssdcontrol",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/prerender.mjs",
+    "preview": "vite preview",
+    "start": "node App.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "lucide-react": "^1.89.0",
+    "nodemailer": "^10.6.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "type": "module",
+  "private": true
+}
