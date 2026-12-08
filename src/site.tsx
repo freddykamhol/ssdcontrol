@@ -152,6 +152,34 @@ function FeatureView({ index }: { index: number }) {
   </Product>
 }
 
+function CookieNotice() {
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    try {
+      setVisible(sessionStorage.getItem('ssdcontrol-cookie-notice') !== 'seen')
+    } catch {
+      setVisible(true)
+    }
+  }, [])
+
+  function dismiss() {
+    try {
+      sessionStorage.setItem('ssdcontrol-cookie-notice', 'seen')
+    } catch {
+      // Der Hinweis lässt sich auch bei gesperrtem Browserspeicher schließen.
+    }
+    setVisible(false)
+  }
+
+  if (!visible) return null
+  return <aside className="cookie-notice" aria-labelledby="cookie-notice-title">
+    <strong id="cookie-notice-title">Cookies und Datenschutz</strong>
+    <p>Wir verwenden keine Cookies für Analyse oder Werbung. <a href="/datenschutz#cookies">Datenschutzhinweise</a></p>
+    <button className="button nav-cta" type="button" onClick={dismiss}>Verstanden</button>
+  </aside>
+}
+
 function Inquiry() {
   const [status, setStatus] = useState('')
   const [pending, setPending] = useState(false)
@@ -204,7 +232,9 @@ function Inquiry() {
           <label>Dienstliche E-Mail<input required name="email" type="email" autoComplete="email" maxLength={254} /></label>
         </div>
         <label>Nachricht <span>(optional)</span><textarea name="nachricht" rows={3} maxLength={2500} aria-describedby="message-note" /></label>
-        <p className="form-note" id="message-note">Bitte geben Sie keine Einsatz- oder Patientendaten ein. <a href="/datenschutz">Datenschutzerklärung</a></p>
+        <p className="form-note" id="message-note">Bitte geben Sie keine Einsatz- oder Patientendaten ein.</p>
+        <p className="form-note" id="inquiry-privacy">Wir verwenden Ihre Angaben, um Ihre Anfrage zu bearbeiten und zu beantworten. <a href="/datenschutz#anfragen">Datenschutzerklärung</a></p>
+        <label className="privacy-check"><input type="checkbox" required name="datenschutz" value="yes" aria-describedby="inquiry-privacy" /> Ich habe den Datenschutzhinweis zur Bearbeitung meiner Anfrage zur Kenntnis genommen.</label>
         {available === false && <p className="form-note unavailable" id="delivery-note">Der Online-Versand ist derzeit nicht verfügbar. Sie erreichen uns per <a href="mailto:info@katechnologies.de">E-Mail</a>.</p>}
         <button className="button primary" disabled={!available || pending} aria-describedby={available === false ? 'delivery-note' : undefined}>{pending ? 'Wird gesendet …' : 'Angebot anfragen'}</button>
         <noscript><p className="form-note">Für das Online-Formular ist JavaScript erforderlich. Sie erreichen uns per <a href="mailto:info@katechnologies.de">E-Mail</a>.</p></noscript>
@@ -305,7 +335,8 @@ function App() {
       </section>
       <Inquiry />
     </main>
-    <footer><div className="wrap footer-inner"><Brand /><p>Software für Schulsanitätsdienste</p><div className="legal-links"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutzerklärung</a></div><a href="#start">Nach oben</a></div></footer>
+    <footer><div className="wrap footer-inner"><Brand /><p>Software für Schulsanitätsdienste</p><div className="legal-links"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutzerklärung</a><a href="/datenschutz#cookies">Cookie-Hinweise</a></div><a href="#start">Nach oben</a></div></footer>
+    <CookieNotice />
   </>
 }
 
